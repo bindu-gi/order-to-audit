@@ -1,5 +1,7 @@
+
 import { useEffect, useState } from "react";
 import { apiFetch } from "../services/api";
+import "./Dispatch.css";
 
 const API_URL = "https://order-to-audit-api.onrender.com/api/dispatches";
 
@@ -21,7 +23,7 @@ function Dispatch() {
 
             const [ordersResponse, dispatchResponse] = await Promise.all([
                 apiFetch(`${API_URL}/eligible-orders`),
-                apiFetch(`${API_URL}/`)
+                apiFetch(API_URL)
             ]);
 
             const ordersData = await ordersResponse.json();
@@ -37,7 +39,6 @@ function Dispatch() {
 
             setOrders(ordersData.data || []);
             setDispatches(dispatchData.data || []);
-
         } catch (err) {
             setError(err.message);
         } finally {
@@ -49,7 +50,6 @@ function Dispatch() {
         fetchData();
     }, []);
 
-    // Group order items by sales order
     const groupedOrders = {};
 
     orders.forEach((item) => {
@@ -160,7 +160,6 @@ function Dispatch() {
             setNotes("");
 
             await fetchData();
-
         } catch (err) {
             setError(err.message);
         } finally {
@@ -169,171 +168,185 @@ function Dispatch() {
     }
 
     if (loading) {
-        return <div className="page-container">Loading dispatches...</div>;
+        return (
+            <div className="page-container dispatch-page">
+                <div className="dispatch-loading">Loading dispatches...</div>
+            </div>
+        );
     }
 
     return (
-        <div className="page-container">
-            <h2>Dispatch</h2>
+        <div className="page-container dispatch-page">
+            <div className="dispatch-header">
+                <h2>Dispatch Management</h2>
+                <p>Manage order dispatches and track delivery quantities.</p>
+            </div>
 
-            {error && (
-                <div className="error-message">
-                    {error}
+            {error && <div className="dispatch-alert error">{error}</div>}
+            {success && <div className="dispatch-alert success">{success}</div>}
+
+            <section className="dispatch-card">
+                <div className="dispatch-section-heading">
+                    <h3>Create Dispatch</h3>
+                    <p>Select an approved order and enter the quantities to dispatch.</p>
                 </div>
-            )}
-
-            {success && (
-                <div className="success-message">
-                    {success}
-                </div>
-            )}
-
-            {/* Create Dispatch */}
-            <div className="card">
-                <h3>Create Dispatch</h3>
 
                 {Object.keys(groupedOrders).length === 0 ? (
-                    <p>No approved orders available for dispatch.</p>
+                    <div className="dispatch-empty">
+                        No approved orders available for dispatch.
+                    </div>
                 ) : (
-                    <form onSubmit={handleDispatch}>
-                        <label>Select Order</label>
-
-                        <select
-                            value={selectedOrderId}
-                            onChange={(e) => handleOrderChange(e.target.value)}
-                            required
-                        >
-                            <option value="">-- Select Order --</option>
-
-                            {Object.values(groupedOrders).map((order) => (
-                                <option
-                                    key={order.order_id}
-                                    value={order.order_id}
-                                >
-                                    {order.order_no} - {order.customer_name}
-                                </option>
-                            ))}
-                        </select>
+                    <form onSubmit={handleDispatch} className="dispatch-form">
+                        <div className="dispatch-field">
+                            <label>Select Order</label>
+                            <select
+                                value={selectedOrderId}
+                                onChange={(e) => handleOrderChange(e.target.value)}
+                                required
+                            >
+                                <option value="">-- Select Order --</option>
+                                {Object.values(groupedOrders).map((order) => (
+                                    <option
+                                        key={order.order_id}
+                                        value={order.order_id}
+                                    >
+                                        {order.order_no} - {order.customer_name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
 
                         {selectedOrder && (
                             <>
-                                <p>
-                                    <strong>Invoice:</strong>{" "}
-                                    {selectedOrder.invoice_no}
-                                </p>
+                                <div className="dispatch-invoice-info">
+                                    <span>Selected Order</span>
+                                    <strong>{selectedOrder.order_no}</strong>
+                                    <span>Customer</span>
+                                    <strong>{selectedOrder.customer_name}</strong>
+                                    <span>Invoice</span>
+                                    <strong>{selectedOrder.invoice_no || "-"}</strong>
+                                </div>
 
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th>Product</th>
-                                            <th>Ordered</th>
-                                            <th>Dispatched</th>
-                                            <th>Remaining</th>
-                                            <th>Available Stock</th>
-                                            <th>Dispatch Now</th>
-                                        </tr>
-                                    </thead>
+                                <div className="dispatch-table-wrapper">
+                                    <table className="dispatch-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Product</th>
+                                                <th>Ordered</th>
+                                                <th>Dispatched</th>
+                                                <th>Remaining</th>
+                                                <th>Available Stock</th>
+                                                <th>Dispatch Now</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {selectedOrder.items.map((item) => {
+                                                const remaining =
+                                                    Number(item.ordered_quantity) -
+                                                    Number(item.already_dispatched);
 
-                                    <tbody>
-                                        {selectedOrder.items.map((item) => {
-                                            const remaining =
-                                                Number(item.ordered_quantity) -
-                                                Number(item.already_dispatched);
+                                                return (
+                                                    <tr key={item.order_item_id}>
+                                                        <td className="dispatch-product">
+                                                            {item.product_name}
+                                                        </td>
+                                                        <td>{item.ordered_quantity}</td>
+                                                        <td>{item.already_dispatched}</td>
+                                                        <td>{remaining}</td>
+                                                        <td>{item.available_stock}</td>
+                                                        <td>
+                                                            <input
+                                                                className="dispatch-quantity-input"
+                                                                type="number"
+                                                                min="0"
+                                                                max={remaining}
+                                                                value={quantities[item.order_item_id] || ""}
+                                                                onChange={(e) =>
+                                                                    handleQuantityChange(
+                                                                        item.order_item_id,
+                                                                        e.target.value
+                                                                    )
+                                                                }
+                                                                placeholder="0"
+                                                            />
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
 
-                                            return (
-                                                <tr key={item.order_item_id}>
-                                                    <td>{item.product_name}</td>
-                                                    <td>{item.ordered_quantity}</td>
-                                                    <td>{item.already_dispatched}</td>
-                                                    <td>{remaining}</td>
-                                                    <td>{item.available_stock}</td>
-                                                    <td>
-                                                        <input
-                                                            type="number"
-                                                            min="0"
-                                                            max={remaining}
-                                                            value={
-                                                                quantities[item.order_item_id] || ""
-                                                            }
-                                                            onChange={(e) =>
-                                                                handleQuantityChange(
-                                                                    item.order_item_id,
-                                                                    e.target.value
-                                                                )
-                                                            }
-                                                            placeholder="0"
-                                                        />
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })}
-                                    </tbody>
-                                </table>
+                                <div className="dispatch-field">
+                                    <label>Notes</label>
+                                    <textarea
+                                        rows="3"
+                                        value={notes}
+                                        onChange={(e) => setNotes(e.target.value)}
+                                        placeholder="Optional dispatch notes"
+                                    />
+                                </div>
 
-                                <label>Notes</label>
-
-                                <textarea
-                                    value={notes}
-                                    onChange={(e) => setNotes(e.target.value)}
-                                    placeholder="Optional dispatch notes"
-                                />
-
-                                <button
-                                    type="submit"
-                                    disabled={submitting}
-                                >
-                                    {submitting
-                                        ? "Processing..."
-                                        : "Confirm Dispatch"}
-                                </button>
+                                <div className="dispatch-actions">
+                                    <button type="submit" disabled={submitting}>
+                                        {submitting ? "Processing..." : "Confirm Dispatch"}
+                                    </button>
+                                </div>
                             </>
                         )}
                     </form>
                 )}
-            </div>
+            </section>
 
-            {/* Dispatch History */}
-            <div className="card">
-                <h3>Dispatch History</h3>
+            <section className="dispatch-card">
+                <div className="dispatch-section-heading">
+                    <h3>Dispatch History</h3>
+                    <p>Previously recorded dispatch transactions.</p>
+                </div>
 
                 {dispatches.length === 0 ? (
-                    <p>No dispatch records found.</p>
+                    <div className="dispatch-empty">No dispatch records found.</div>
                 ) : (
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Dispatch No</th>
-                                <th>Order No</th>
-                                <th>Customer</th>
-                                <th>Invoice</th>
-                                <th>Date</th>
-                                <th>Quantity</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {dispatches.map((dispatch) => (
-                                <tr key={dispatch.dispatch_id}>
-                                    <td>{dispatch.dispatch_no}</td>
-                                    <td>{dispatch.order_no}</td>
-                                    <td>{dispatch.customer_name}</td>
-                                    <td>{dispatch.invoice_no || "-"}</td>
-                                    <td>
-                                        {dispatch.dispatch_date
-                                            ? new Date(
-                                                dispatch.dispatch_date
-                                            ).toLocaleDateString()
-                                            : "-"}
-                                    </td>
-                                    <td>{dispatch.total_quantity}</td>
-                                    <td>{dispatch.status}</td>
+                    <div className="dispatch-table-wrapper">
+                        <table className="dispatch-table">
+                            <thead>
+                                <tr>
+                                    <th>Dispatch No</th>
+                                    <th>Order No</th>
+                                    <th>Customer</th>
+                                    <th>Invoice</th>
+                                    <th>Date</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {dispatches.map((dispatch) => (
+                                    <tr key={dispatch.dispatch_id}>
+                                        <td className="dispatch-product">
+                                            {dispatch.dispatch_no}
+                                        </td>
+                                        <td>{dispatch.order_no}</td>
+                                        <td>{dispatch.customer_name}</td>
+                                        <td>{dispatch.invoice_no || "-"}</td>
+                                        <td>
+                                            {dispatch.dispatch_date
+                                                ? new Date(dispatch.dispatch_date).toLocaleDateString()
+                                                : "-"}
+                                        </td>
+                                        <td>{dispatch.total_quantity}</td>
+                                        <td>
+                                            <span className="dispatch-status">
+                                                {dispatch.status}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 )}
-            </div>
+            </section>
         </div>
     );
 }

@@ -1,0 +1,210 @@
+
+.master-data {
+    width: 100%;
+    padding: 8px 0 24px;
+    color: #243247;
+}
+
+.master-data h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: #172b4d;
+}
+
+.master-data h3 {
+    font-size: 17px;
+    font-weight: 650;
+    color: #243b5a;
+    margin: 0 0 20px;
+}
+
+.master-data > h3 {
+    margin-top: 30px;
+}
+
+.master-form {
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0 28px;
+    box-shadow: 0 3px 12px rgba(25, 45, 75, 0.04);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+}
+
+.master-form h3 {
+    grid-column: 1 / -1;
+    margin-bottom: 4px;
+}
+
+.master-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.master-form label,
+.master-data > .master-form > label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.master-form input:not([type="checkbox"]),
+.master-form select,
+.master-form textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #d8e0ea;
+    border-radius: 7px;
+    background: #fff;
+    color: #243247;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.master-form input:focus,
+.master-form select:focus,
+.master-form textarea:focus {
+    border-color: #4779c7;
+    box-shadow: 0 0 0 3px rgba(71, 121, 199, 0.12);
+}
+
+.master-data button {
+    border: none;
+    border-radius: 7px;
+    padding: 10px 17px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.master-form > button[type="submit"] {
+    background: #285da8;
+    color: white;
+    justify-self: start;
+}
+
+.master-form > button[type="submit"]:hover {
+    background: #1e4b8c;
+}
+
+.master-form > button[type="button"] {
+    background: #edf1f6;
+    color: #334155;
+    justify-self: start;
+}
+
+.master-form > button[type="button"]:hover {
+    background: #dfe6ef;
+}
+
+.master-form input[type="checkbox"] {
+    margin-right: 8px;
+    accent-color: #285da8;
+}
+
+.master-data table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    min-width: 650px;
+}
+
+.master-data table th {
+    background: #f3f6fa;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    padding: 14px 13px;
+    white-space: nowrap;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.master-data table td {
+    padding: 13px;
+    font-size: 13px;
+    color: #334155;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.master-data table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.master-data table td button {
+    background: #eaf1fc;
+    color: #285da8;
+    padding: 7px 13px;
+}
+
+.master-data table td button:hover {
+    background: #d9e6fa;
+}
+
+.master-data .error {
+    color: #b42318;
+    background: #fff1f0;
+    border: 1px solid #ffd5d2;
+    border-radius: 7px;
+    padding: 11px 14px;
+    font-size: 13px;
+}
+
+.master-data .success {
+    color: #187747;
+    background: #ecfdf3;
+    border: 1px solid #c8f0d8;
+    border-radius: 7px;
+    padding: 11px 14px;
+    font-size: 13px;
+}
+
+.master-data .bom-item {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    align-items: center;
+    gap: 12px;
+}
+
+.master-data .bom-item select,
+.master-data .bom-item input {
+    min-width: 0;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #d8e0ea;
+    border-radius: 7px;
+}
+
+.master-data .bom-item span {
+    font-size: 13px;
+    color: #64748b;
+}
+
+@media (max-width: 700px) {
+    .master-form {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .master-form h3 {
+        grid-column: 1;
+    }
+
+    .master-data .bom-item {
+        grid-template-columns: 1fr;
+    }
+
+    .master-data {
+        overflow-x: auto;
+    }
+}

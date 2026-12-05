@@ -362,6 +362,7 @@ if (!user) {
 {activePage === "Production" && <Production />}
 {activePage === "Dispatch" && <Dispatch />}
 {activePage === "Payments" && <Payments />}
+{activePage === "Invoices" && <Invoices />}
 {["Products", "Customers", "Raw Materials", "BOM"].includes(activePage) && (
     <MasterData activePage={activePage} />
 )}

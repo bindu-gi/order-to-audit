@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { apiFetch } from "../services/api";
-
+import "./MasterData.css";
 const API = "https://order-to-audit-api.onrender.com/api/masters";
 
 
