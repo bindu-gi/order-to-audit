@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "../services/api";
 
-const API_URL = "http://localhost:5000/api/dispatches";
+const API_URL = "https://order-to-audit-api.onrender.com/api/dispatches";
 
 function Dispatch() {
     const [orders, setOrders] = useState([]);

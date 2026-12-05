@@ -16,7 +16,7 @@ function Payments() {
 
     const loadPayments = async () => {
         try {
-            const response = await apiFetch("http://localhost:5000/api/payments");
+           const response = await apiFetch("/payments");
             const result = await response.json();
 
             if (!response.ok) {
@@ -38,7 +38,7 @@ function Payments() {
         setMessage("");
 
         try {
-            const response = await apiFetch("http://localhost:5000/api/payments", {
+           const response = await apiFetch("/payments", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"

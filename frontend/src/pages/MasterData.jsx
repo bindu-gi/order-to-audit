@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "../services/api";
 
-const API = "http://localhost:5000/api/masters";
+const API = "https://order-to-audit-api.onrender.com/api/masters";
+
 
 const configs = {
     Products: {
