@@ -1,4 +1,6 @@
+
 const API_BASE_URL = "https://order-to-audit-api.onrender.com/api";
+
 // Authentication helpers
 
 export function getToken() {
@@ -52,72 +54,64 @@ export async function apiFetch(url, options = {}) {
         headers.Authorization = `Bearer ${token}`;
     }
 
-    return fetch(url, {
+    const requestUrl = url.startsWith("http")
+        ? url
+        : `${API_BASE_URL}${url.startsWith("/") ? url : `/${url}`}`;
+
+    return fetch(requestUrl, {
         ...options,
         headers
     });
 }
+
+// Reports APIs
+
 export async function fetchStockSummary() {
-   const response = await apiFetch(
-    `${API_BASE_URL}/reports/stock-summary`
-);
+    const response = await apiFetch("/reports/stock-summary");
 
     if (!response.ok) {
         throw new Error("Failed to fetch stock data");
     }
 
     const result = await response.json();
-
     return result.data;
 }
 
-// Fetch Sales Register
 export async function fetchSalesRegister() {
-   const response = await apiFetch(
-    `${API_BASE_URL}/reports/sales-register`
-);
+    const response = await apiFetch("/reports/sales-register");
 
     if (!response.ok) {
         throw new Error("Failed to fetch sales data");
     }
 
     const result = await response.json();
-
     return result.data;
 }
 
-
-// Fetch Outstanding Payments
 export async function fetchOutstandingPayments() {
-   const response = await apiFetch(
-    `${API_BASE_URL}/reports/outstanding`
-);
+    const response = await apiFetch("/reports/outstanding");
 
     if (!response.ok) {
         throw new Error("Failed to fetch outstanding payments");
     }
 
     const result = await response.json();
-
     return result.data;
 }
 
 export async function fetchSalesOrders() {
-    const response = await apiFetch(
-        `${API_BASE_URL}/orders`
-    );
+    const response = await apiFetch("/orders");
 
     if (!response.ok) {
         throw new Error("Failed to fetch sales orders");
     }
 
     const result = await response.json();
-
     return result.data;
 }
-// Fetch GST report
+
 export async function fetchGSTReport() {
-    const response = await apiFetch(`${API_BASE_URL}/reports/gst`);
+    const response = await apiFetch("/reports/gst");
 
     if (!response.ok) {
         throw new Error("Failed to fetch GST report");
@@ -127,10 +121,8 @@ export async function fetchGSTReport() {
     return result.data;
 }
 
-
-// Fetch Stock Ledger
 export async function fetchStockLedger() {
-    const response = await apiFetch(`${API_BASE_URL}/reports/stock-ledger`);
+    const response = await apiFetch("/reports/stock-ledger");
 
     if (!response.ok) {
         throw new Error("Failed to fetch stock ledger");
@@ -140,10 +132,8 @@ export async function fetchStockLedger() {
     return result.data;
 }
 
-
-// Fetch Production Variance
 export async function fetchProductionVariance() {
-    const response = await apiFetch(`${API_BASE_URL}/reports/production-variance`);
+    const response = await apiFetch("/reports/production-variance");
 
     if (!response.ok) {
         throw new Error("Failed to fetch production variance");
@@ -153,10 +143,8 @@ export async function fetchProductionVariance() {
     return result.data;
 }
 
-
-// Fetch Outstanding Payments
 export async function fetchOutstandingReport() {
-    const response = await apiFetch(`${API_BASE_URL}/reports/outstanding`);
+    const response = await apiFetch("/reports/outstanding");
 
     if (!response.ok) {
         throw new Error("Failed to fetch outstanding report");
@@ -166,10 +154,8 @@ export async function fetchOutstandingReport() {
     return result.data;
 }
 
-
-// Fetch Sales Register
 export async function fetchSalesReport() {
-    const response = await apiFetch(`${API_BASE_URL}/reports/sales-register`);
+    const response = await apiFetch("/reports/sales-register");
 
     if (!response.ok) {
         throw new Error("Failed to fetch sales report");
@@ -179,9 +165,10 @@ export async function fetchSalesReport() {
     return result.data;
 }
 
-// Fetch purchase history
+// Purchase APIs
+
 export async function fetchPurchases() {
-    const response = await apiFetch(`${API_BASE_URL}/purchases`);
+    const response = await apiFetch("/purchases");
 
     if (!response.ok) {
         throw new Error("Failed to fetch purchases");
@@ -191,10 +178,8 @@ export async function fetchPurchases() {
     return result.data;
 }
 
-
-// Fetch suppliers and raw materials for the purchase form
 export async function fetchPurchaseOptions() {
-    const response = await apiFetch(`${API_BASE_URL}/purchases/options`);
+    const response = await apiFetch("/purchases/options");
 
     if (!response.ok) {
         throw new Error("Failed to fetch purchase options");
@@ -204,9 +189,8 @@ export async function fetchPurchaseOptions() {
     return result;
 }
 
-// Record a new purchase
 export async function recordPurchase(purchaseData) {
-    const response = await apiFetch(`${API_BASE_URL}/purchases`, {
+    const response = await apiFetch("/purchases", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -222,10 +206,11 @@ export async function recordPurchase(purchaseData) {
 
     return result;
 }
+
 // Production APIs
 
 export async function fetchProductionRuns() {
-    const response = await apiFetch("http://localhost:5000/api/production");
+    const response = await apiFetch("/production");
 
     if (!response.ok) {
         throw new Error("Failed to fetch production runs");
@@ -236,7 +221,7 @@ export async function fetchProductionRuns() {
 }
 
 export async function fetchProductionOptions() {
-    const response = await apiFetch("http://localhost:5000/api/production/options");
+    const response = await apiFetch("/production/options");
 
     if (!response.ok) {
         throw new Error("Failed to fetch production options");
@@ -247,9 +232,7 @@ export async function fetchProductionOptions() {
 }
 
 export async function fetchBomIngredients(bomId) {
-    const response = await apiFetch(
-        `http://localhost:5000/api/production/bom/${bomId}`
-    );
+    const response = await apiFetch(`/production/bom/${bomId}`);
 
     if (!response.ok) {
         throw new Error("Failed to fetch BOM ingredients");
@@ -260,7 +243,7 @@ export async function fetchBomIngredients(bomId) {
 }
 
 export async function recordProduction(productionData) {
-    const response = await apiFetch("http://localhost:5000/api/production", {
+    const response = await apiFetch("/production", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -277,22 +260,22 @@ export async function recordProduction(productionData) {
     return result.data;
 }
 
+// Invoice APIs
+
 export async function fetchInvoices() {
-    const response = await apiFetch(
-        `${API_BASE_URL}/orders/invoices`
-    );
+    const response = await apiFetch("/orders/invoices");
 
     if (!response.ok) {
         throw new Error("Failed to fetch invoices");
     }
 
     const result = await response.json();
-
     return result.data;
 }
+
 export async function downloadInvoicePDF(invoiceId) {
     const response = await apiFetch(
-        `${API_BASE_URL}/orders/invoices/${invoiceId}/pdf`
+        `/orders/invoices/${invoiceId}/pdf`
     );
 
     if (!response.ok) {
@@ -300,7 +283,6 @@ export async function downloadInvoicePDF(invoiceId) {
     }
 
     const blob = await response.blob();
-
     const url = window.URL.createObjectURL(blob);
 
     const link = document.createElement("a");
@@ -309,55 +291,44 @@ export async function downloadInvoicePDF(invoiceId) {
     link.download = `Invoice-${invoiceId}.pdf`;
 
     document.body.appendChild(link);
-
     link.click();
-
     link.remove();
 
     window.URL.revokeObjectURL(url);
 }
-// Fetch customers for sales order entry
+
+// Sales order APIs
+
 export async function fetchOrderCustomers() {
-    const response = await apiFetch(
-        `${API_BASE_URL}/orders/customers`
-    );
+    const response = await apiFetch("/orders/customers");
 
     if (!response.ok) {
         throw new Error("Failed to fetch customers");
     }
 
     const result = await response.json();
-
     return result.data;
 }
 
-// Fetch products for sales order entry
 export async function fetchOrderProducts() {
-    const response = await apiFetch(
-        `${API_BASE_URL}/orders/products`
-    );
+    const response = await apiFetch("/orders/products");
 
     if (!response.ok) {
         throw new Error("Failed to fetch products");
     }
 
     const result = await response.json();
-
     return result.data;
 }
 
-// Submit new sales order
 export async function createSalesOrder(orderData) {
-    const response = await apiFetch(
-        `${API_BASE_URL}/orders`,
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(orderData)
-        }
-    );
+    const response = await apiFetch("/orders", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(orderData)
+    });
 
     const result = await response.json();
 
@@ -367,9 +338,10 @@ export async function createSalesOrder(orderData) {
 
     return result.data;
 }
+
 export async function decideSalesOrder(orderId, decision, remarks = "") {
     const response = await apiFetch(
-        `${API_BASE_URL}/orders/${orderId}/approval`,
+        `/orders/${orderId}/approval`,
         {
             method: "PATCH",
             headers: {
